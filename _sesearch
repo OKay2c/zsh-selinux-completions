@@ -1,0 +1,45 @@
+#compdef sesearch
+
+# Zsh completion for sesearch (SELinux policy rule search)
+
+_sesearch_types() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a types
+  types=( ${(f)"$(seinfo -t 2>/dev/null | tail -n +2 | tr -s ' ' '\n' | grep -v '^$' | head -300)"} )
+  (( ${#types} )) && _describe 'SELinux type' types || _message 'SELinux type'
+}
+
+_sesearch_classes() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a classes
+  classes=( ${(f)"$(seinfo -c 2>/dev/null | tail -n +2 | tr -s ' ' '\n' | grep -v '^$')"} )
+  (( ${#classes} )) && _describe 'object class' classes || _message 'object class (e.g. file, dir, process)'
+}
+
+_sesearch() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments -s -S \
+    '(-A --allow)'{-A,--allow}'[show allow rules]' \
+    '--neverallow[show neverallow rules]' \
+    '--auditallow[show auditallow rules]' \
+    '--dontaudit[show dontaudit rules]' \
+    '-T[show type_transition rules]' \
+    '--type_trans[show type_transition rules]' \
+    '--type_change[show type_change rules]' \
+    '--type_member[show type_member rules]' \
+    '--role_allow[show role allow rules]' \
+    '--role_trans[show role_transition rules]' \
+    '--range_trans[show range_transition rules]' \
+    '(-s --source)'{-s,--source}'[rules with this type/attribute as source]:source type:_sesearch_types' \
+    '(-t --target)'{-t,--target}'[rules with this type/attribute as target]:target type:_sesearch_types' \
+    '(-c --class)'{-c,--class}'[rules for this object class]:object class:_sesearch_classes' \
+    '(-p --perm)'{-p,--perm}'[rules with this permission]:permission' \
+    '(-b --bool)'{-b,--bool}'[rules controlled by this boolean]:boolean' \
+    '(-d --direct)'{-d,--direct}'[do not expand attributes]' \
+    '--regex[use regex matching for type/class/perm]' \
+    '(-h --help)'{-h,--help}'[print help and exit]' \
+    '(-V --version)'{-V,--version}'[print version and exit]' \
+    ':policy file:_files'
+}
+
+_sesearch "$@"

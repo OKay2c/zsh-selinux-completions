@@ -1,0 +1,20 @@
+#compdef getsebool
+
+# Zsh completion for getsebool
+
+_getsebool_bools() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a bools
+  bools=( ${(f)"$(getsebool -a 2>/dev/null | awk '{print $1}')"} )
+  (( ${#bools} )) && _describe 'SELinux boolean' bools || _message 'SELinux boolean name'
+}
+
+_getsebool() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments -s -S \
+    '(-a --all)'{-a,--all}'[show all booleans]' \
+    '(-h --help)'{-h,--help}'[print help and exit]' \
+    '*:boolean name:_getsebool_bools'
+}
+
+_getsebool "$@"

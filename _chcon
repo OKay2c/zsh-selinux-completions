@@ -1,0 +1,48 @@
+#compdef chcon
+
+# Zsh completion for chcon (change SELinux security context)
+
+_chcon_types() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a types
+  types=( ${(f)"$(seinfo -t 2>/dev/null | tail -n +2 | tr -s ' ' '\n' | grep -v '^$' | head -300)"} )
+  (( ${#types} )) && _describe 'SELinux type' types || _message 'SELinux type (e.g. httpd_sys_content_t)'
+}
+
+_chcon_users() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a users
+  users=( ${(f)"$(semanage user -l -n 2>/dev/null | awk '{print $1}')"} )
+  (( ${#users} )) && _describe 'SELinux user' users || _message 'SELinux user (e.g. system_u, unconfined_u)'
+}
+
+_chcon_roles() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a roles
+  roles=( ${(f)"$(seinfo -r 2>/dev/null | tail -n +2 | tr -s ' ' '\n' | grep -v '^$')"} )
+  (( ${#roles} )) && _describe 'SELinux role' roles || _message 'SELinux role (e.g. object_r, system_r)'
+}
+
+_chcon() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments -s -S \
+    '--reference=[use RFILE'\''s security context]:reference file:_files' \
+    '(-u --user)'{-u,--user}'[set user in the target security context]:SELinux user:_chcon_users' \
+    '(-r --role)'{-r,--role}'[set role in the target security context]:SELinux role:_chcon_roles' \
+    '(-t --type)'{-t,--type}'[set type in the target security context]:SELinux type:_chcon_types' \
+    '(-l --range)'{-l,--range}'[set range/level in the target security context]:MLS range' \
+    '(-R --recursive)'{-R,--recursive}'[operate on files and directories recursively]' \
+    '(-v --verbose)'{-v,--verbose}'[output a diagnostic for every file processed]' \
+    '(-h --no-dereference)'{-h,--no-dereference}'[affect symbolic links instead of referenced files]' \
+    '--follow-symlinks[follow each symbolic link that points to a directory]' \
+    '(-H)-H[follow command-line symbolic links (with -R)]' \
+    '(-L)-L[follow all symbolic links (with -R)]' \
+    '(-P)-P[do not follow any symbolic links (with -R, default)]' \
+    '(-f --silent --quiet)'{-f,--silent,--quiet}'[suppress most error messages]' \
+    '(--version)--version[output version information and exit]' \
+    '(--help)--help[display help and exit]' \
+    ':security context (user:role:type[:range]):' \
+    '*:file or directory:_files'
+}
+
+_chcon "$@"

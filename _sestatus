@@ -1,0 +1,13 @@
+#compdef sestatus
+
+# Zsh completion for sestatus
+
+_sestatus() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments -s -S \
+    '(-v --verbose)'{-v,--verbose}'[display contexts of files and processes listed in /etc/sestatus.conf]' \
+    '(-b --booleans)'{-b,--booleans}'[display the current state of SELinux booleans]' \
+    '(-h --help)'{-h,--help}'[print help and exit]'
+}
+
+_sestatus "$@"

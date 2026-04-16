@@ -1,0 +1,241 @@
+#compdef semanage
+
+# Zsh completion for semanage (SELinux policy management)
+
+# ──────────────────────────────────────────────────────────────
+# Helper: users known to SELinux
+# ──────────────────────────────────────────────────────────────
+_semanage_seusers() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a users
+  users=( ${(f)"$(semanage user -l -n 2>/dev/null | awk '{print $1}')"} )
+  _describe 'SELinux user' users
+}
+
+# ──────────────────────────────────────────────────────────────
+# Helper: roles
+# ──────────────────────────────────────────────────────────────
+_semanage_roles() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a roles
+  roles=( ${(f)"$(seinfo -r 2>/dev/null | tail -n +2 | tr -s ' ' '\n' | grep -v '^$')"} )
+  (( ${#roles} )) && _describe 'SELinux role' roles || _message 'SELinux role (e.g. unconfined_r, staff_r, sysadm_r)'
+}
+
+# ──────────────────────────────────────────────────────────────
+# Helper: types / domains
+# ──────────────────────────────────────────────────────────────
+_semanage_types() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a types
+  types=( ${(f)"$(seinfo -t 2>/dev/null | tail -n +2 | tr -s ' ' '\n' | grep -v '^$' | head -300)"} )
+  (( ${#types} )) && _describe 'SELinux type' types || _message 'SELinux type (e.g. httpd_t, sshd_t)'
+}
+
+# ──────────────────────────────────────────────────────────────
+# Shared flags for add/modify/delete subcommands
+# ──────────────────────────────────────────────────────────────
+_semanage_common_modflags() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments \
+    '(-S --store)'{-S,--store}'[select alternate SELinux store]:store name' \
+    '(-n --noheading)'{-n,--noheading}'[do not print heading]' \
+    '(-N --noreload)'{-N,--noreload}'[do not reload policy after commit]'
+}
+
+# ──────────────────────────────────────────────────────────────
+# Subcommand: fcontext
+# ──────────────────────────────────────────────────────────────
+_semanage_fcontext() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local state
+  _arguments \
+    '(-a --add)'{-a,--add}'[add a file context record]' \
+    '(-d --delete)'{-d,--delete}'[delete a file context record]' \
+    '(-m --modify)'{-m,--modify}'[modify a file context record]' \
+    '(-l --list)'{-l,--list}'[list file context records]' \
+    '(-E --extract)'{-E,--extract}'[extract customizable commands]' \
+    '(-D --deleteall)'{-D,--deleteall}'[remove all local customizations]' \
+    '(-e --equal)'{-e,--equal}'[substitute target with source when relabeling]:source path:_files -/' \
+    '(-f --ftype)'{-f,--ftype}'[file type]:file type:(-- -d -c -b -s -l -p)' \
+    '(-s --seuser)'{-s,--seuser}'[SELinux user for the object]:SELinux user:_semanage_seusers' \
+    '(-t --type)'{-t,--type}'[SELinux type for the object]:SELinux type:_semanage_types' \
+    '(-r --range)'{-r,--range}'[MLS/MCS range for the object]:range' \
+    '(-n --noheading)'{-n,--noheading}'[do not print heading]' \
+    ':file spec (regex):_files'
+}
+
+# ──────────────────────────────────────────────────────────────
+# Subcommand: port
+# ──────────────────────────────────────────────────────────────
+_semanage_port() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments \
+    '(-a --add)'{-a,--add}'[add a port record]' \
+    '(-d --delete)'{-d,--delete}'[delete a port record]' \
+    '(-m --modify)'{-m,--modify}'[modify a port record]' \
+    '(-l --list)'{-l,--list}'[list port records]' \
+    '(-E --extract)'{-E,--extract}'[extract customizable commands]' \
+    '(-D --deleteall)'{-D,--deleteall}'[remove all local customizations]' \
+    '(-t --type)'{-t,--type}'[SELinux type for port]:SELinux type:_semanage_types' \
+    '(-p --proto)'{-p,--proto}'[protocol]:protocol:(tcp udp dccp sctp)' \
+    '(-r --range)'{-r,--range}'[MLS/MCS range]:range' \
+    ':port number or range (e.g. 8080 or 8080-8090)'
+}
+
+# ──────────────────────────────────────────────────────────────
+# Subcommand: boolean
+# ──────────────────────────────────────────────────────────────
+_semanage_boolean() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a bools
+  bools=( ${(f)"$(semanage boolean -l -n 2>/dev/null | awk '{print $1}')"} )
+
+  _arguments \
+    '(-a --add)'{-a,--add}'[add a boolean record]' \
+    '(-d --delete)'{-d,--delete}'[delete a boolean record]' \
+    '(-m --modify)'{-m,--modify}'[modify a boolean record]' \
+    '(-l --list)'{-l,--list}'[list boolean records]' \
+    '(-E --extract)'{-E,--extract}'[extract customizable commands]' \
+    '(-D --deleteall)'{-D,--deleteall}'[remove all local customizations]' \
+    '(-n --noheading)'{-n,--noheading}'[do not print heading]' \
+    '(-1 --on)'{-1,--on}'[enable the boolean]' \
+    '(-0 --off)'{-0,--off}'[disable the boolean]' \
+    ':boolean name:'"$(echo "(${bools[*]})")"
+}
+
+# ──────────────────────────────────────────────────────────────
+# Subcommand: login
+# ──────────────────────────────────────────────────────────────
+_semanage_login() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments \
+    '(-a --add)'{-a,--add}'[add a login mapping]' \
+    '(-d --delete)'{-d,--delete}'[delete a login mapping]' \
+    '(-m --modify)'{-m,--modify}'[modify a login mapping]' \
+    '(-l --list)'{-l,--list}'[list login mappings]' \
+    '(-E --extract)'{-E,--extract}'[extract customizable commands]' \
+    '(-D --deleteall)'{-D,--deleteall}'[remove all local customizations]' \
+    '(-s --seuser)'{-s,--seuser}'[SELinux user]:SELinux user:_semanage_seusers' \
+    '(-r --range)'{-r,--range}'[MLS/MCS range]:range' \
+    ':Linux user:_users'
+}
+
+# ──────────────────────────────────────────────────────────────
+# Subcommand: user
+# ──────────────────────────────────────────────────────────────
+_semanage_user() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments \
+    '(-a --add)'{-a,--add}'[add a SELinux user record]' \
+    '(-d --delete)'{-d,--delete}'[delete a SELinux user record]' \
+    '(-m --modify)'{-m,--modify}'[modify a SELinux user record]' \
+    '(-l --list)'{-l,--list}'[list SELinux user records]' \
+    '(-E --extract)'{-E,--extract}'[extract customizable commands]' \
+    '(-D --deleteall)'{-D,--deleteall}'[remove all local customizations]' \
+    '(-R --roles)'{-R,--roles}'[roles for SELinux user]:roles:_semanage_roles' \
+    '(-r --range)'{-r,--range}'[MLS/MCS range]:range' \
+    '(-P --prefix)'{-P,--prefix}'[prefix for home directory labeling]:prefix' \
+    ':SELinux user name'
+}
+
+# ──────────────────────────────────────────────────────────────
+# Subcommand: module
+# ──────────────────────────────────────────────────────────────
+_semanage_module() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments \
+    '(-a --add)'{-a,--add}'[install a module]:module file:_files -g "*.pp *.cil"' \
+    '(-d --delete)'{-d,--delete}'[remove a module]:module name' \
+    '(-l --list)'{-l,--list}'[list modules]' \
+    '--enable[enable a module]:module name' \
+    '--disable[disable a module]:module name' \
+    '(-E --extract)'{-E,--extract}'[extract customizable commands]'
+}
+
+# ──────────────────────────────────────────────────────────────
+# Subcommand: node
+# ──────────────────────────────────────────────────────────────
+_semanage_node() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments \
+    '(-a --add)'{-a,--add}'[add a node record]' \
+    '(-d --delete)'{-d,--delete}'[delete a node record]' \
+    '(-m --modify)'{-m,--modify}'[modify a node record]' \
+    '(-l --list)'{-l,--list}'[list node records]' \
+    '(-t --type)'{-t,--type}'[SELinux type]:SELinux type:_semanage_types' \
+    '(-M --mask)'{-M,--mask}'[network mask]:mask' \
+    '(-p --proto)'{-p,--proto}'[protocol]:protocol:(ipv4 ipv6)' \
+    '(-r --range)'{-r,--range}'[MLS/MCS range]:range' \
+    ':IP address'
+}
+
+# ──────────────────────────────────────────────────────────────
+# Subcommand: interface
+# ──────────────────────────────────────────────────────────────
+_semanage_interface() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments \
+    '(-a --add)'{-a,--add}'[add an interface record]' \
+    '(-d --delete)'{-d,--delete}'[delete an interface record]' \
+    '(-m --modify)'{-m,--modify}'[modify an interface record]' \
+    '(-l --list)'{-l,--list}'[list interface records]' \
+    '(-t --type)'{-t,--type}'[SELinux type]:SELinux type:_semanage_types' \
+    '(-r --range)'{-r,--range}'[MLS/MCS range]:range' \
+    ':network interface:_net_interfaces'
+}
+
+# ──────────────────────────────────────────────────────────────
+# Top-level dispatcher
+# ──────────────────────────────────────────────────────────────
+_semanage() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a subcommands
+  subcommands=(
+    'fcontext:manage file context mappings'
+    'port:manage network port type definitions'
+    'boolean:manage SELinux booleans'
+    'login:manage login-to-SELinux-user mappings'
+    'user:manage SELinux user records'
+    'module:manage SELinux policy modules'
+    'node:manage network node type definitions'
+    'interface:manage network interface type definitions'
+    'ibpkey:manage InfiniBand pkey type definitions'
+    'ibendport:manage InfiniBand end port type definitions'
+    'permissive:manage permissive domain declarations'
+    'dontaudit:toggle dontaudit rules in policy'
+    'export:export local customizations'
+    'import:import local customizations'
+  )
+
+  _arguments -C \
+    '(-h --help)'{-h,--help}'[print help and exit]' \
+    '(-S --store)'{-S,--store}'[select alternate SELinux policy store]:store name' \
+    '(-n --noheading)'{-n,--noheading}'[do not print column headings]' \
+    '(-N --noreload)'{-N,--noreload}'[do not reload policy after commit]' \
+    '(-C --locallist)'{-C,--locallist}'[list local customizations only]' \
+    '1:subcommand:->subcmd' \
+    '*:: :->args'
+
+  case $state in
+    subcmd)
+      _describe 'semanage subcommand' subcommands
+      ;;
+    args)
+      case $words[1] in
+        fcontext)   _semanage_fcontext ;;
+        port)       _semanage_port ;;
+        boolean)    _semanage_boolean ;;
+        login)      _semanage_login ;;
+        user)       _semanage_user ;;
+        module)     _semanage_module ;;
+        node)       _semanage_node ;;
+        interface)  _semanage_interface ;;
+        permissive) _message 'SELinux domain type to make permissive' ;;
+        *)          _default ;;
+      esac
+      ;;
+  esac
+}
+
+_semanage "$@"

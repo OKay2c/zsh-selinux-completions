@@ -1,0 +1,36 @@
+#compdef setfacl
+
+# Zsh completion for setfacl
+# ACL entry format: [d[efault]:] [u[ser]:|g[roup]:|m[ask]:|o[ther]::] [name:] perm
+
+_setfacl_acl_entry() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _message 'ACL entry: [d:]u|g|m|o:[name:]perm  e.g. u:alice:rwx  g:wheel:r-x  m::rx  o::r--'
+}
+
+_setfacl() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local context state state_descr line
+  typeset -A opt_args
+
+  _arguments -s -S \
+    '(-b --remove-all)'{-b,--remove-all}'[remove all extended ACL entries]' \
+    '(-k --remove-default)'{-k,--remove-default}'[remove the default ACL]' \
+    '(-n --no-mask)'{-n,--no-mask}'[do not recalculate the effective rights mask]' \
+    '--mask[recalculate the effective rights mask]' \
+    '(-d --default)'{-d,--default}'[apply operations to the default ACL]' \
+    '(-R --recursive)'{-R,--recursive}'[recurse into subdirectories]' \
+    '(-L --logical)'{-L,--logical}'[follow symlinks (with -R)]' \
+    '(-P --physical)'{-P,--physical}'[skip symlinks (with -R)]' \
+    '--restore=[restore ACLs from backup file]:backup file:_files' \
+    '--test[test mode; do not modify ACLs]' \
+    '(-v --version)'{-v,--version}'[print version and exit]' \
+    '(-h --help)'{-h,--help}'[print help and exit]' \
+    '*'{-m,--modify}'[modify ACL entry]:ACL entry:_setfacl_acl_entry' \
+    '*'{-M,--modify-file}'[read ACL entries to add/modify from file]:ACL file:_files' \
+    '*'{-x,--remove}'[remove ACL entry]:ACL entry:_setfacl_acl_entry' \
+    '*'{-X,--remove-file}'[read ACL entries to remove from file]:ACL file:_files' \
+    '*:file or directory:_files'
+}
+
+_setfacl "$@"

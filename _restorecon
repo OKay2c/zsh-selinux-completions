@@ -1,0 +1,26 @@
+#compdef restorecon
+
+# Zsh completion for restorecon
+
+_restorecon() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments -s -S \
+    '(-i --ignore)'{-i,--ignore}'[ignore files that do not exist]' \
+    '(-f --input-file)'{-f,--input-file}'[restore contexts of files listed in file]:file:_files' \
+    '(-e --exclude)'{-e,--exclude}'[exclude directory from relabeling]:directory:_files -/' \
+    '(-R -r --recursive)'{-R,-r,--recursive}'[change files and directories recursively]' \
+    '(-n --dry-run)'{-n,--dry-run}'[do not change any file labels (report only)]' \
+    '(-o --out-file)'{-o,--out-file}'[save list of files with incorrect context to file]:output file:_files' \
+    '(-v --verbose)'{-v,--verbose}'[show changes in file labels]' \
+    '(-vv)'-vv'[show matched filespec]' \
+    '(-F --force)'{-F,--force}'[force reset of context even if already correct]' \
+    '(-W --warn-no-match)'{-W,--warn-no-match}'[warn if no matching filespec found]' \
+    '(-p --progress)'{-p,--progress}'[show progress by printing * every 1000 files]' \
+    '(-0 --null)'{-0,--null}'[use null-terminated input with -f]' \
+    '(-x --xdev)'-x'[do not cross file system boundaries]' \
+    '(-T --threads)'{-T,--threads}'[use N threads for relabeling]:N:(1 2 4 8)' \
+    '(-h --help)'{-h,--help}'[print help and exit]' \
+    '*:file or directory:_files'
+}
+
+_restorecon "$@"

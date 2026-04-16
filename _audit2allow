@@ -1,0 +1,27 @@
+#compdef audit2allow
+
+# Zsh completion for audit2allow
+
+_audit2allow() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments -s -S \
+    '(-a --all)'{-a,--all}'[read from audit log (requires root)]' \
+    '(-i --input)'{-i,--input}'[read input from file]:input file:_files' \
+    '(-l --lastevent)'{-l,--lastevent}'[read only since last load of policy]' \
+    '(-m --module)'{-m,--module}'[generate module policy package with this name]:module name' \
+    '(-M --module-package)'{-M,--module-package}'[generate and compile module package]:module name' \
+    '(-o --output)'{-o,--output}'[append output to file]:output file:_files' \
+    '(-p --policy)'{-p,--policy}'[use alternate policy file]:policy file:_files' \
+    '(-r --requires)'{-r,--requires}'[generate require statements for rules]' \
+    '(-N --noreference)'{-N,--noreference}'[do not generate reference policy]' \
+    '(-R --reference)'{-R,--reference}'[use reference policy to generate readable output]' \
+    '(-d --dmesg)'{-d,--dmesg}'[read input from dmesg]' \
+    '(-D --deny)'{-D,--deny}'[generate dontaudit rules]' \
+    '(-w --why)'{-w,--why}'[translates SELinux audit messages into a description]' \
+    '(-t --tefile)'{-t,--tefile}'[use TE file for filtering]:TE file:_files -g "*.te"' \
+    '(-x --xperms)'{-x,--xperms}'[generate extended permission rules]' \
+    '(-v --verbose)'{-v,--verbose}'[verbose output]' \
+    '(-h --help)'{-h,--help}'[print help and exit]'
+}
+
+_audit2allow "$@"

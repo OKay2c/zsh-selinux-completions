@@ -1,0 +1,28 @@
+#compdef semodule
+
+# Zsh completion for semodule (SELinux module management)
+
+_semodule() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments -s -S \
+    '(-i --install)'{-i,--install}'[install a new module]:module file:_files -g "*.pp *.cil"' \
+    '(-u --upgrade)'{-u,--upgrade}'[upgrade an existing module]:module file:_files -g "*.pp *.cil"' \
+    '(-b --base)'{-b,--base}'[install new base module]:module file:_files -g "*.pp"' \
+    '(-r --remove)'{-r,--remove}'[remove existing module]:module name' \
+    '(-l --list-modules)'{-l,--list-modules}'[list modules in current policy]' \
+    '--list-modules=full[list with priority and language]' \
+    '(-e --enable)'{-e,--enable}'[enable a module]:module name' \
+    '(-d --disable)'{-d,--disable}'[disable a module]:module name' \
+    '(-R --reload)'{-R,--reload}'[force reload of policy]' \
+    '(-B --build)'{-B,--build}'[rebuild the current policy]' \
+    '(-D --disable_dontaudit)'{-D,--disable_dontaudit}'[remove dontaudit rules from policy]' \
+    '(-E --extract)'{-E,--extract}'[extract modules from the policy]:module file:_files -g "*.pp"' \
+    '(-p --path)'{-p,--path}'[use alternate path for policy store]:path:_files -/' \
+    '(-s --store)'{-s,--store}'[name of the policy store]:store name' \
+    '(-n --noreload)'{-n,--noreload}'[do not reload policy after commit]' \
+    '(-X --priority)'{-X,--priority}'[set priority for module operations (100-999)]:priority' \
+    '(-v --verbose)'{-v,--verbose}'[be verbose]' \
+    '(-h --help)'{-h,--help}'[print help and exit]'
+}
+
+_semodule "$@"

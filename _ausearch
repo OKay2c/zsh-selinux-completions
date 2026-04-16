@@ -1,0 +1,78 @@
+#compdef ausearch
+
+# Zsh completion for ausearch (audit log search)
+# Note: ausearch uses multi-character "short" flags (-ga, -ge, etc.) which
+# cannot be grouped with long options in zsh _arguments. Each is listed
+# separately. Long-only aliases are omitted where the short form is primary.
+
+_ausearch_event_types() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  local -a types
+  types=(
+    'AVC:SELinux access vector cache denial'
+    'USER_AUTH:user authentication event'
+    'USER_LOGIN:user login event'
+    'USER_LOGOUT:user logout event'
+    'SYSCALL:system call event'
+    'PATH:file path associated with a syscall'
+    'PROCTITLE:process title at time of event'
+    'EXECVE:execve syscall arguments'
+    'CWD:current working directory'
+    'LOGIN:login event'
+    'USER_START:user session start'
+    'USER_END:user session end'
+    'USER_CMD:user ran a command'
+    'CRED_ACQ:credentials acquired'
+    'CRED_DISP:credentials disposed'
+    'SERVICE_START:service started'
+    'SERVICE_STOP:service stopped'
+    'KERN_MODULE:kernel module load/unload'
+    'NETFILTER_PKT:netfilter packet'
+    'CRYPTO_KEY_USER:crypto key operation'
+    'CONFIG_CHANGE:audit configuration change'
+  )
+  _describe 'event type' types
+}
+
+_ausearch() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments -s -S \
+    '(-a --event)'{-a,--event}'[search for event with matching event ID]:event ID' \
+    '(-c --comm)'{-c,--comm}'[search for events matching command]:command:_command_names' \
+    '(-e --exit)'{-e,--exit}'[search for events matching syscall exit code]:exit code' \
+    '(-f --file)'{-f,--file}'[search for events matching filename]:file:_files' \
+    '-ga[search all group info for matching GID]:GID:_groups' \
+    '-ge[search for events matching effective GID]:GID:_groups' \
+    '-gi[search for events matching group ID]:GID:_groups' \
+    '(-h --help)'{-h,--help}'[print help and exit]' \
+    '-hn[search for events matching hostname]:hostname:_hosts' \
+    '(-i --interpret)'{-i,--interpret}'[interpret numeric values to text]' \
+    '-if[read from file instead of audit log]:log file:_files' \
+    '--input-logs[read logs from /var/log/audit/]' \
+    '(-k --key)'{-k,--key}'[search for events with matching key]:key' \
+    '(-l --line-buffered)'{-l,--line-buffered}'[flush output on every line]' \
+    '(-m --message)'{-m,--message}'[search for events matching message type]:message type:_ausearch_event_types' \
+    '(-n --node)'{-n,--node}'[search for events matching node name]:node' \
+    '(-o --object)'{-o,--object}'[search for events with matching SELinux object context]:context' \
+    '(-p --pid)'{-p,--pid}'[search for events matching process ID]:PID:_pids' \
+    '-pp[search for events matching parent PID]:PPID:_pids' \
+    '(-r --raw)'{-r,--raw}'[print unformatted raw output]' \
+    '--format[output format]:format:(raw default csv text enriched)' \
+    '-sc[search for events matching syscall]:syscall' \
+    '-se[search for events with matching SELinux context]:context' \
+    '-su[search for events with matching SELinux subject context]:context' \
+    '-sv[search for events matching success value]:value:(yes no)' \
+    '-te[end of time range]:end time (MM/DD/YYYY HH\:MM\:SS or "now")' \
+    '-ts[start of time range]:start time (MM/DD/YYYY HH\:MM\:SS, "today", or "recent")' \
+    '-tm[search for events matching terminal]:terminal:_ttys' \
+    '-ua[search all user info for matching UID]:UID:_users' \
+    '-ue[search for events matching effective UID]:UID:_users' \
+    '-ui[search for events matching user ID]:UID:_users' \
+    '-ul[search for events matching login UID]:login UID:_users' \
+    '-uu[search for events matching VM UUID]:UUID' \
+    '-vm[search for events matching VM name]:VM name' \
+    '(-w --word)'{-w,--word}'[match whole words only]' \
+    '(-x --executable)'{-x,--executable}'[search for events matching executable]:executable:_files'
+}
+
+_ausearch "$@"

@@ -1,0 +1,35 @@
+#compdef seinfo
+
+# Zsh completion for seinfo (SELinux policy query tool)
+
+_seinfo() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments -s -S \
+    '(-t --type)'{-t,--type}'[print types; if name given, show its attributes and aliases]:type name' \
+    '(-a --attribute)'{-a,--attribute}'[print type attributes; if name given, show its types]:attribute' \
+    '(-r --role)'{-r,--role}'[print roles; if name given, show types in role]:role' \
+    '(-u --user)'{-u,--user}'[print users; if name given, show its roles]:user' \
+    '(-b --bool)'{-b,--bool}'[print booleans; if name given, show its default value]:boolean' \
+    '(-c --class)'{-c,--class}'[print object classes; if name given, show permissions]:class' \
+    '(-p --perm)'{-p,--perm}'[print permissions for an object class]:permission' \
+    '(-s --sensitivity)'{-s,--sensitivity}'[print sensitivities]:sensitivity' \
+    '(-g --category)'{-g,--category}'[print categories]:category' \
+    '(-l --level)'{-l,--level}'[print MLS levels]:level' \
+    '--constrain[print constraints]' \
+    '--validatetrans[print validatetrans rules]' \
+    '--initial-sids[print initial SIDs]' \
+    '--fs-use[print fs_use statements]' \
+    '--genfscon[print genfscon statements]' \
+    '--netifcon[print netifcon statements]' \
+    '--nodecon[print nodecon statements]' \
+    '--portcon[print portcon statements]' \
+    '--permissive[print permissive types]' \
+    '--polcap[print policy capabilities]' \
+    '(-x --expand)'{-x,--expand}'[show expanded attributes and roles]' \
+    '--stats[print policy statistics]' \
+    '(-h --help)'{-h,--help}'[print help and exit]' \
+    '(-V --version)'{-V,--version}'[print version and exit]' \
+    ':policy file:_files'
+}
+
+_seinfo "$@"

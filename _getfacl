@@ -1,0 +1,25 @@
+#compdef getfacl
+
+# Zsh completion for getfacl
+
+_getfacl() {
+  [[ -z $words[CURRENT] ]] && PREFIX+='-'
+  _arguments -s -S \
+    '(-a --access)'{-a,--access}'[display the file access control list only]' \
+    '(-d --default)'{-d,--default}'[display the default access control list only]' \
+    '(-c --omit-header)'{-c,--omit-header}'[omit the comment header]' \
+    '(-e --all-effective)'{-e,--all-effective}'[print all effective rights]' \
+    '(-E --no-effective)'{-E,--no-effective}'[print no effective rights]' \
+    '(-s --skip-base)'{-s,--skip-base}'[skip files with only the base ACL entries]' \
+    '(-R --recursive)'{-R,--recursive}'[recurse into subdirectories]' \
+    '(-L --logical)'{-L,--logical}'[follow symlinks (with -R)]' \
+    '(-P --physical)'{-P,--physical}'[skip symlinks (with -R)]' \
+    '(-t --tabular)'{-t,--tabular}'[use tabular output format]' \
+    '(-n --numeric)'{-n,--numeric}'[print numeric UIDs/GIDs]' \
+    '(-p --absolute-names)'{-p,--absolute-names}'[do not strip leading slash]' \
+    '(-v --version)'{-v,--version}'[print version and exit]' \
+    '(-h --help)'{-h,--help}'[print help and exit]' \
+    '*:file or directory:_files'
+}
+
+_getfacl "$@"
